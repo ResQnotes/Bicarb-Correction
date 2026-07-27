@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ResQ Notes — Bicarbonate Deficit</title>
+<style>
+  :root{
+    --card:#FFFFFF; --ink:#0E1A22; --sub:#5A6B75; --line:#DDE4E8;
+    --teal:#0D9488; --tealSoft:#E3F3F1;
+    --readoutBg:#0A1F25; --glow:#5EEAD4; --dim:#4A7A78;
+    --amber:#B45309; --amberBg:#FEF6E7; --amberLine:#E8B95C;
+    --red:#FF5D62; --up:#DC2626; --down:#2563EB;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(165deg,#0C242B 0%,#08161D 100%);
+    background-attachment:fixed;min-height:100vh;font-family:var(--sans);color:var(--ink);
+    padding:20px 14px 8px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:440px;margin:0 auto}
+
+  .brand{text-align:center;margin-bottom:16px}
+  .brand h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-0.02em;color:#EAF3F3}
+  .brand h1 .q{color:var(--red)}
+
+  h2{font-size:19px;font-weight:700;margin:0 0 12px;letter-spacing:-0.02em;color:#E8F1F1}
+
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+
+  .fld{margin-bottom:14px}
+  .fld:last-child{margin-bottom:0}
+  .fld label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  select,input[type=number]{width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);
+    padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#FBFCFD}
+  input[type=number]{font-family:var(--mono);font-weight:600;-moz-appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  select{appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%235A6B75' stroke-width='1.5'/></svg>");
+    background-repeat:no-repeat;background-position:right 12px center}
+  select:focus,input:focus{outline:2px solid var(--teal);outline-offset:1px}
+
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;font-family:var(--sans);font-size:14px;font-weight:600;padding:11px 4px;
+    border-radius:10px;cursor:pointer;border:1px solid var(--line);background:#FBFCFD;color:var(--sub)}
+  .seg button.active{border-color:var(--teal);background:var(--tealSoft);color:var(--teal)}
+  .seg button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+  /* Result */
+  .readout{background:var(--readoutBg);border-radius:14px;padding:18px;margin-top:12px;
+    position:relative;overflow:hidden;border:1px solid rgba(94,234,212,.18);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .readout svg{position:absolute;left:0;bottom:0;width:100%;height:30px;opacity:.26}
+  .ro-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;position:relative}
+  .ro-bigs{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative}
+  .ro-big{display:flex;align-items:baseline;gap:7px}
+  .ro-big .val{font-family:var(--mono);font-size:44px;font-weight:700;line-height:1;color:var(--glow);
+    text-shadow:0 0 18px rgba(94,234,212,.35)}
+  .ro-big .u{font-family:var(--mono);font-size:13px;color:var(--dim)}
+  .ro-big.dim .val{font-size:34px;color:var(--glow);text-shadow:0 0 14px rgba(94,234,212,.28)}
+  .ro-sub{font-family:var(--mono);font-size:12.5px;color:var(--dim);margin-top:10px;position:relative;line-height:1.6}
+  .ro-msg{font-family:var(--mono);font-size:15px;color:var(--glow);position:relative}
+
+  /* Electrolytes */
+  .elyte{background:var(--card);border-radius:14px;padding:16px;margin-top:12px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+  .elyte h3{font-size:14px;font-weight:700;margin:0 0 3px}
+  .elyte .cap{font-size:11.5px;color:var(--sub);margin:0 0 12px;line-height:1.45}
+  .eitem{padding:11px 0;border-top:1px solid var(--line)}
+  .eitem:first-of-type{border-top:none;padding-top:2px}
+  .etop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .ename{font-size:14px;font-weight:700}
+  .chip{font-family:var(--mono);font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:5px}
+  .chip.up{color:var(--up)} .chip.down{color:var(--down)} .chip.flat{color:var(--sub)}
+  .edesc{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.45}
+
+  .caution{background:var(--amberBg);border-left:3px solid var(--amberLine);border-radius:0 10px 10px 0;
+    padding:12px 14px;margin-top:12px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+  .caution ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.55}
+
+  .note{font-size:11px;color:rgba(230,244,244,.55);text-align:center;margin:14px 0 0;line-height:1.5}
+
+  footer{text-align:center;margin:18px auto 6px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);max-width:440px}
+  footer .dev{font-size:13px;font-weight:600;color:#EAF3F3}
+  footer .fb{margin-top:6px}
+  footer .fb a{color:var(--glow);text-decoration:none;font-weight:600;font-size:12.5px}
+  footer .fb a:hover{text-decoration:underline}
+
+  @media (prefers-reduced-motion:no-preference){
+    @keyframes trace{0%{stroke-dashoffset:340}100%{stroke-dashoffset:0}}
+    .ecg{animation:trace 4s linear infinite}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand"><h1>Res<span class="q">Q</span> Notes</h1></div>
+
+  <h2>Bicarbonate Deficit</h2>
+
+  <div class="card">
+    <div class="fld">
+      <label for="formulation">Formulation</label>
+      <select id="formulation">
+        <option data-mmol="0.8929" data-vol="25">7.5% NaHCO₃ — 25 mL</option>
+        <option data-mmol="0.8929" data-vol="50">7.5% NaHCO₃ — 50 mL</option>
+        <option data-mmol="0.8929" data-vol="100">7.5% NaHCO₃ — 100 mL</option>
+        <option data-mmol="1" data-vol="25">8.4% NaHCO₃ — 25 mL</option>
+        <option data-mmol="1" data-vol="50">8.4% NaHCO₃ — 50 mL</option>
+        <option data-mmol="1" data-vol="100">8.4% NaHCO₃ — 100 mL</option>
+      </select>
+    </div>
+    <div class="fld">
+      <label for="weight">Body weight (kg)</label>
+      <input id="weight" type="number" inputmode="decimal" step="1" value="70" />
+    </div>
+    <div class="fld">
+      <label for="measured">Measured HCO₃⁻ (mmol/L)</label>
+      <input id="measured" type="number" inputmode="decimal" step="0.5" value="10" />
+    </div>
+    <div class="fld">
+      <label>Correction</label>
+      <div class="seg" id="fracSeg">
+        <button data-v="0.5">Half (initial)</button>
+        <button data-v="1" class="active">Full deficit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="readout">
+    <svg viewBox="0 0 340 40" preserveAspectRatio="none">
+      <path class="ecg" d="M0 24 H120 l6 -14 l7 24 l6 -30 l6 20 H200 l6 -14 l7 24 l6 -30 l6 20 H340"
+        fill="none" stroke="#5EEAD4" stroke-width="1.6" stroke-dasharray="340"></path>
+    </svg>
+    <div id="roContent"></div>
+  </div>
+
+  <div class="elyte">
+    <h3>Electrolyte changes</h3>
+    <p class="cap">Estimated shift from the selected dose (assumes steady PaCO₂). Approximate — trend actual labs.</p>
+    <div id="elyteList"></div>
+  </div>
+
+  <div class="caution">
+    <ul>
+      <li>Give in divided doses and recheck ABG — avoid rapid full correction.</li>
+      <li>Treat the underlying cause; reserve for severe acidosis (e.g. pH &lt; 7.1) or specific indications.</li>
+      <li>Ensure adequate ventilation (generates CO₂); hypertonic — prefer central access for large volumes.</li>
+    </ul>
+  </div>
+
+  <p class="note">Deficit = 0.4 × weight × (24 − HCO₃⁻). Decision support only — use clinical judgement.</p>
+
+  <footer>
+    <div class="dev">Developed by Dr Mirza Shamim</div>
+    <div class="fb"><a href="https://www.facebook.com/share/g/1BM39ZVmft/?mibextid=wwXIfr" target="_blank" rel="noopener">Join FB group</a></div>
+  </footer>
+
+</div>
+
+<script>
+  var TARGET = 24, FACTOR = 0.4, TBW_FACTOR = 0.6;
+  var fraction = 1;
+
+  var elForm = document.getElementById('formulation');
+  var elW = document.getElementById('weight');
+  var elM = document.getElementById('measured');
+  var roContent = document.getElementById('roContent');
+  var elyteList = document.getElementById('elyteList');
+
+  function fmt(n, dp){
+    if(!isFinite(n)) return '—';
+    return n.toLocaleString(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp});
+  }
+  function signed(n, dp){
+    if(!isFinite(n)) return '—';
+    var s = n > 0 ? '+' : (n < 0 ? '−' : '');
+    return s + fmt(Math.abs(n), dp);
+  }
+  function eRow(name, chip, dir, desc){
+    var arrow = dir==='up' ? '▲' : (dir==='down' ? '▼' : '·');
+    return '<div class="eitem"><div class="etop"><span class="ename">'+name+
+      '</span><span class="chip '+dir+'"><span>'+arrow+'</span>'+chip+'</span></div>'+
+      '<div class="edesc">'+desc+'</div></div>';
+  }
+
+  function render(){
+    var o = elForm.options[elForm.selectedIndex];
+    var mmolPerMl = parseFloat(o.getAttribute('data-mmol'));
+    var contVol = parseFloat(o.getAttribute('data-vol'));
+    var pct = mmolPerMl >= 1 ? '8.4%' : '7.5%';
+    var fracLabel = fraction < 1 ? 'half' : 'full';
+
+    var w = parseFloat(elW.value);
+    var m = parseFloat(elM.value);
+    var valid = isFinite(w) && isFinite(m) && w > 0;
+
+    if(!valid || m >= TARGET){
+      roContent.innerHTML = '<div class="ro-label">Result</div><div class="ro-msg">'+
+        (valid ? 'HCO₃⁻ ≥ 24 — no deficit' : 'Enter weight and HCO₃⁻')+'</div>';
+      elyteList.innerHTML = '<div class="edesc">Awaiting valid inputs.</div>';
+      return;
+    }
+
+    var gap = TARGET - m;
+    var rise = gap * fraction;             // HCO₃⁻ rise applied
+    var dose = FACTOR * w * rise;          // mmol to give
+    var vol = dose / mmolPerMl;            // mL
+    var units = vol / contVol;             // exact containers
+    var vials = Math.ceil(units);          // vials to open
+    var na = dose;                         // Na⁺ load (1:1)
+    var hco3After = m + rise;
+
+    roContent.innerHTML =
+      '<div class="ro-label">Draw up · '+pct+' · '+fracLabel+' correction</div>'+
+      '<div class="ro-bigs">'+
+        '<div class="ro-big"><span class="val">'+fmt(vol,0)+'</span><span class="u">mL</span></div>'+
+        '<div class="ro-big dim"><span class="val">'+vials+'</span><span class="u">vial'+(vials===1?'':'s')+'</span></div>'+
+      '</div>'+
+      '<div class="ro-sub">'+fmt(dose,0)+' mmol HCO₃⁻ · '+vials+' × '+contVol+' mL vial'+(vials===1?'':'s')+'</div>';
+
+    // Electrolyte estimates (based on the dose given)
+    var tbw = TBW_FACTOR * w;
+    var dNa = na / tbw;
+    var dPh = Math.log10(hco3After / m);
+    var dK = -(dPh/0.1)*0.4;
+    var dCa = -(dPh/0.1)*0.05;
+
+    elyteList.innerHTML =
+      eRow('Sodium (Na⁺)', signed(dNa,1)+' mmol/L', 'up',
+        'Each mmol of NaHCO₃ carries 1 mmol Na⁺, so this dose adds '+fmt(na,0)+
+        ' mmol across ~'+fmt(tbw,0)+' L total body water.') +
+      eRow('Potassium (K⁺)', signed(dK,1)+' mmol/L', 'down',
+        'Rising pH drives K⁺ into cells, lowering serum potassium.') +
+      eRow('Ionised Ca²⁺', signed(dCa,2)+' mmol/L', 'down',
+        'Alkalosis increases calcium binding to albumin, reducing free (ionised) calcium.') +
+      eRow('pH', signed(dPh,2), 'up',
+        'Estimated rise (HCO₃⁻ '+fmt(m,0)+' → '+fmt(hco3After,0)+') at steady PaCO₂.');
+  }
+
+  document.getElementById('fracSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    [].forEach.call(this.querySelectorAll('button'), function(x){x.classList.remove('active');});
+    b.classList.add('active');
+    fraction = parseFloat(b.getAttribute('data-v'));
+    render();
+  });
+  elForm.addEventListener('change', render);
+  [elW, elM].forEach(function(el){ el.addEventListener('input', render); });
+  render();
+</script>
+</body>
+</html>
